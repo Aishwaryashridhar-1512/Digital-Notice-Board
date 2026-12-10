@@ -1,0 +1,57 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet"><link rel="stylesheet" href="css/style.css"><title>Admin · Digital Notice Board</title></head><body>
+<div id="nav"></div>
+<main>
+  <div class="row" style="justify-content:space-between"><h1 style="font-size:1.1rem">Admin dashboard</h1><button class="btn ghost sm" id="reset">Reset demo data</button></div>
+  <div class="stats" id="stats"></div>
+  <form class="form glass" id="f">
+    <h3 class="full-w" id="ft">Create notice</h3>
+    <div class="full-w"><label>Title</label><input name="title" required maxlength="100"></div>
+    <div class="full-w"><label>Message</label><textarea name="body" rows="4" required></textarea></div>
+    <div><label>Category</label><select name="category"></select></div>
+    <div><label>Priority</label><select name="priority"><option>normal</option><option>important</option><option>urgent</option></select></div>
+    <div><label>Audience</label><select name="audience"></select></div>
+    <div><label>Expires on (optional)</label><input type="date" name="exp"></div>
+    <label class="full-w"><input type="checkbox" name="pinned" style="width:auto"> Pin to top</label>
+    <div class="full-w"><button class="btn">Publish</button> <button type="button" class="btn ghost" id="cancel" hidden>Cancel edit</button></div>
+  </form>
+  <h3 style="margin-top:28px">All notices</h3><div id="list"></div>
+</main>
+<script type="module">
+import * as A from './js/app.js';
+const u = A.guard('admin');
+if (u) {
+  A.nav();
+  const $ = s => document.querySelector(s), f = $('#f');
+  let editId = null;
+  f.category.innerHTML = A.CATS.map(c => `<option>${c}</option>`).join('');
+  f.audience.innerHTML = '<option value="all">Everyone</option>' + A.DEPTS.map(d => `<option>${d}</option>`).join('');
+  const endEdit = () => { editId = null; f.reset(); $('#ft').textContent = 'Create notice'; $('#cancel').hidden = true; };
+  f.onsubmit = e => {
+    e.preventDefault();
+    const d = { title: f.title.value.trim(), body: f.body.value.trim(), category: f.category.value, priority: f.priority.value, audience: f.audience.value, pinned: f.pinned.checked, expiresAt: f.exp.value ? new Date(f.exp.value + 'T23:59:59').getTime() : null };
+    if (editId) d.id = editId;
+    A.saveNotice(d); A.toast(editId ? 'Notice updated' : 'Notice published'); endEdit();
+  };
+  $('#cancel').onclick = endEdit;
+  $('#reset').onclick = () => confirm('Reset all demo data?') && A.resetDemo();
+  function render() {
+    const all = A.sortN(A.notices()), total = A.users().filter(x => x.role === 'user').length;
+    const today = new Date().setHours(0, 0, 0, 0);
+    $('#stats').innerHTML = [['Total notices', all.length], ['Urgent', all.filter(n => n.priority === 'urgent').length], ['Active', all.filter(A.active).length], ['Published today', all.filter(n => n.createdAt >= today).length]]
+      .map(([l, v]) => `<div class="stat glass"><b>${v}</b>${l}</div>`).join('');
+    $('#list').innerHTML = all.map(n => `<div class="arow glass pri-${n.priority}"><div><div class="row"><span class="badge">${A.esc(n.category)}</span>${n.pinned ? '<span class="badge pin">PINNED</span>' : ''}${A.active(n) ? '' : '<span class="badge">Expired</span>'}</div>
+      <b>${A.esc(n.title)}</b><br><small>${A.timeAgo(n.createdAt)} · For: ${n.audience === 'all' ? 'Everyone' : A.esc(n.audience)}</small>
+      <br><button class="link" data-a="seen" data-id="${n.id}">Seen by ${n.readBy.length} of ${total} users</button><div class="bar"><i style="width:${total ? n.readBy.length / total * 100 : 0}%"></i></div></div>
+      <div class="acts" data-id="${n.id}"><button class="btn ghost sm" data-a="pin">${n.pinned ? 'Unpin' : 'Pin'}</button><button class="btn ghost sm" data-a="edit">Edit</button><button class="btn danger sm" data-a="del">Delete</button></div></div>`).join('') || '<div class="empty">No notices yet. Publish your first one above.</div>';
+  }
+  $('#list').onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const id = b.dataset.id || b.parentElement.dataset.id, n = A.notices().find(x => x.id === id), a = b.dataset.a;
+    if (a === 'pin') A.togglePin(id);
+    if (a === 'del') { const m = A.modal(`<h3>Delete this notice?</h3><p class="full">"${A.esc(n.title)}" will be removed for everyone.</p><button class="btn danger" id="y">Delete</button>`); m.querySelector('#y').onclick = () => { A.removeNotice(id); m.remove(); A.toast('Notice deleted'); }; }
+    if (a === 'edit') { editId = id; f.title.value = n.title; f.body.value = n.body; f.category.value = n.category; f.priority.value = n.priority; f.audience.value = n.audience; f.pinned.checked = n.pinned; f.exp.value = n.expiresAt ? new Date(n.expiresAt).toISOString().slice(0, 10) : ''; $('#ft').textContent = 'Edit notice'; $('#cancel').hidden = false; scrollTo({ top: 0, behavior: 'smooth' }); }
+    if (a === 'seen') { const r = A.users().filter(x => n.readBy.includes(x.id)); A.modal(`<h3>Read by</h3><p class="full">${r.length ? r.map(x => A.esc(x.name) + ' (' + A.esc(x.department) + ')').join('\n') : 'No one has opened this notice yet.'}</p>`); }
+  };
+  A.onChange(render); render();
+}
+</script></body></html>

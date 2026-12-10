@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <title>Digital Notice Board</title>
+  </head>
+  <body>
+    <div id="nav"></div>
+    <main class="hero">
+      <h1>Stay Informed. Stay Connected.</h1>
+      <p>Every announcement from your organization, in one place, the moment it's published.</p>
+      <button class="btn" id="open-login">Login</button> 
+      <a class="btn ghost" href="feed.html">View notices</a>
+      <div class="stage" id="stage">
+        <canvas class="sun" id="sun"></canvas>
+        <div class="globe" id="globe">
+          <canvas id="gc"></canvas>
+        </div>
+        <div class="ring" id="ring"></div>
+      </div>
+      <div class="arrows">
+        <button class="btn ghost sm" id="prev" aria-label="Previous">◀</button>
+        <button class="btn ghost sm" id="next" aria-label="Next">▶</button>
+      </div>
+      <p class="hint">Demo logins: admin@demo.com / admin123 &nbsp;·&nbsp; user@demo.com / user123</p>
+    </main>
+<script type="module">
+import * as A from './js/app.js';
+import { initHero } from './js/hero.js';
+import { initGlobe, drawSun } from './js/globe.js';
+A.nav(); initGlobe(document.getElementById('gc')); drawSun(document.getElementById('sun')); initHero();
+const go = u => location.href = u.role === 'admin' ? 'admin.html' : 'feed.html';
+function authModal(tab = 'login') {
+  const m = A.modal(`<div class="tabs"><button data-t="login">Login</button><button data-t="signup">Sign up</button></div>
+  <form id="fl"><input name="email" type="email" placeholder="Email" required><input name="password" type="password" placeholder="Password" required><button class="btn" style="width:100%">Login</button></form>
+  <form id="fs" hidden><input name="name" placeholder="Full name" required><input name="email" type="email" placeholder="Email" required><input name="password" type="password" placeholder="Password (6+ characters)" required>
+  <select name="dept">${A.DEPTS.map(d => `<option>${d}</option>`).join('')}</select><button class="btn" style="width:100%">Create account</button></form>
+  <p class="err" id="err"></p><p class="hint">Demo: admin@demo.com / admin123 · user@demo.com / user123</p>`);
+  const show = t => { m.querySelector('#fl').hidden = t !== 'login'; m.querySelector('#fs').hidden = t !== 'signup'; m.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === t)); m.querySelector('#err').textContent = ''; };
+  m.querySelectorAll('.tabs button').forEach(b => b.onclick = () => show(b.dataset.t)); show(tab);
+  const run = fn => e => { e.preventDefault(); try { go(fn(Object.fromEntries(new FormData(e.target)))); } catch (x) { m.querySelector('#err').textContent = x.message; } };
+  m.querySelector('#fl').onsubmit = run(d => A.login(d.email, d.password));
+  m.querySelector('#fs').onsubmit = run(d => A.signup(d.name, d.email, d.password, d.dept));
+}
+document.getElementById('open-login').onclick = () => authModal();
+if (location.hash === '#login') authModal();
+</script></body></html>

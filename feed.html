@@ -1,0 +1,41 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet"><link rel="stylesheet" href="css/style.css"><title>Notices · Digital Notice Board</title></head><body>
+<div id="nav"></div>
+<main>
+  <h1 style="font-size:1.1rem">Notices</h1>
+  <div id="banners"></div>
+  <div class="filters" id="chips"></div>
+  <div class="filters">
+    <input id="q" type="search" placeholder="Search notices…" aria-label="Search">
+    <select id="pri" aria-label="Priority"><option value="">All priorities</option><option>urgent</option><option>important</option><option>normal</option></select>
+    <label><input type="checkbox" id="unr" style="width:auto"> Unread only</label>
+  </div>
+  <div class="grid" id="list"></div>
+</main>
+<script type="module">
+import * as A from './js/app.js';
+const u = A.guard();
+if (u) {
+  A.nav();
+  const $ = s => document.querySelector(s);
+  let seen = null, cat = 'All';
+  $('#chips').innerHTML = ['All', ...A.CATS].map(c => `<button class="chip-f${c === 'All' ? ' on' : ''}" data-c="${c}">${c}</button>`).join('');
+  function banner(n) {
+    const b = document.createElement('div'); b.className = 'banner';
+    b.innerHTML = `<span><b>URGENT:</b> ${A.esc(n.title)}</span><button aria-label="Dismiss">×</button>`;
+    b.querySelector('button').onclick = () => b.remove(); $('#banners').append(b);
+  }
+  function render() {
+    const all = A.sortN(A.notices().filter(n => A.canSee(n, u)));
+    if (seen) all.filter(n => !seen.has(n.id)).forEach(n => { A.toast('New notice: ' + n.title, n.priority === 'urgent' ? 'bad' : ''); if (n.priority === 'urgent') banner(n); });
+    seen = new Set(all.map(n => n.id));
+    const q = $('#q').value.toLowerCase(), pri = $('#pri').value, unr = $('#unr').checked;
+    const list = all.filter(n => (cat === 'All' || n.category === cat) && (!pri || n.priority === pri) && (!unr || !n.readBy.includes(u.id)) && (n.title + ' ' + n.body).toLowerCase().includes(q));
+    $('#list').innerHTML = list.map(n => A.card(n, u)).join('') || '<div class="empty">No notices match your filters.</div>';
+  }
+  $('#chips').onclick = e => { const b = e.target.closest('button'); if (!b) return; cat = b.dataset.c; document.querySelectorAll('.chip-f').forEach(x => x.classList.toggle('on', x === b)); render(); };
+  ['#q', '#pri', '#unr'].forEach(s => $(s).addEventListener('input', render));
+  $('#list').onclick = e => { const c = e.target.closest('.notice'); if (c) A.showNotice(A.notices().find(n => n.id === c.dataset.id)); };
+  $('#list').onkeydown = e => { if (e.key === 'Enter') e.target.click(); };
+  A.onChange(render); render();
+}
+</script></body></html>
