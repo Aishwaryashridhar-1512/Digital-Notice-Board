@@ -94,3 +94,64 @@ small{color:var(--mut);font-size:1.1rem}
 .c3.front{transform:rotateY(var(--a)) translateZ(440px)}
 .stage{height:500px}
 @media(max-width:768px){.c3,.c3.front{transform:none;height:auto;min-height:210px;flex:0 0 82%}.c3 p{-webkit-line-clamp:4}.stage{height:auto}}
+
+/* ===== Bigger globe, royal-blue glow, nebula-gradient cards ===== */
+.stage{height:580px;perspective:1600px}
+.stage::before{content:"";position:absolute;left:50%;top:50%;width:760px;height:560px;transform:translate(-50%,-50%);pointer-events:none;
+ background:radial-gradient(ellipse at center,rgba(120,80,220,.38) 0,rgba(60,170,190,.16) 38%,transparent 68%)}
+.globe{width:300px;height:300px;margin:-150px 0 0 -150px;filter:drop-shadow(0 0 34px rgba(65,105,225,.9))}
+.globe.pulse{animation:pulse2 1.2s steps(6)}@keyframes pulse2{50%{filter:drop-shadow(0 0 90px #8fa8ff)}}
+.spark{position:absolute;width:4px;height:4px;background:#fff;box-shadow:4px 0 #fff,-4px 0 #fff,0 4px #fff,0 -4px #fff,8px 0 #cbb8ff,-8px 0 #cbb8ff,0 8px #cbb8ff,0 -8px #cbb8ff;animation:blink 1.8s steps(2) infinite;pointer-events:none}
+.c3{transform:rotateY(var(--a)) translateZ(470px);color:#fff;border:4px solid #e4defc;
+ background:
+  repeating-conic-gradient(rgba(255,255,255,.07) 0 25%,transparent 0 50%) 0 0/8px 8px,
+  linear-gradient(135deg,#2c1f6e 0%,#5a3fb0 32%,#9a84e6 58%,#6cc3c9 82%,#1f5f78 100%);
+ box-shadow:inset 4px 4px 0 rgba(255,255,255,.28),inset -4px -4px 0 rgba(10,5,50,.35),6px 6px 0 #150f45}
+.c3.pri-urgent{box-shadow:inset 4px 4px 0 rgba(255,255,255,.28),inset -4px -4px 0 rgba(10,5,50,.35),6px 6px 0 var(--red)}
+.c3.pri-important{box-shadow:inset 4px 4px 0 rgba(255,255,255,.28),inset -4px -4px 0 rgba(10,5,50,.35),6px 6px 0 var(--amber)}
+.c3 h4,.c3 p{text-shadow:2px 2px 0 rgba(20,10,70,.75)}.c3 h4{color:#fff}.c3 p{color:#efeaff}.c3 small{text-shadow:2px 2px 0 rgba(20,10,70,.8)}
+.c3.front{transform:rotateY(var(--a)) translateZ(540px);border-color:#fff}
+@media(max-width:768px){
+ .stage{height:auto;perspective:none}.stage::before{width:100%;height:340px}
+ .globe{position:relative;left:auto;top:auto;width:200px;height:200px;margin:14px auto 24px}
+ .c3,.c3.front{transform:none}.spark{display:none}
+}
+.c3 .row{margin-bottom:2px;flex:none}
+
+/* ===== Orbit cards: black-to-royal-blue, same for every card, no lavender/cyan, no red/amber edge ===== */
+.c3,.c3.pri-urgent,.c3.pri-important,.c3.pri-normal{
+ border:4px solid #2f5bff;
+ background:
+  repeating-conic-gradient(rgba(255,255,255,.05) 0 25%,transparent 0 50%) 0 0/8px 8px,
+  linear-gradient(135deg,#000 0%,#030820 28%,#0a1a78 62%,#1b45d8 100%);
+ box-shadow:inset 4px 4px 0 rgba(120,160,255,.18),inset -4px -4px 0 rgba(0,0,0,.5),6px 6px 0 #000}
+.c3.front{border-color:#6f93ff}
+.c3 h4,.c3 p,.c3 small{text-shadow:2px 2px 0 #000}.c3 p{color:#dbe6ff}
+.stage::before{background:radial-gradient(ellipse at center,rgba(40,80,230,.35) 0,rgba(10,30,120,.15) 40%,transparent 68%)}
+.spark{box-shadow:4px 0 #fff,-4px 0 #fff,0 4px #fff,0 -4px #fff,8px 0 #7fa2ff,-8px 0 #7fa2ff,0 8px #7fa2ff,0 -8px #7fa2ff}
+
+/* ===== v2 orbit: flat elliptical orbit, several notices visible, bigger globe, compact aligned cards ===== */
+.stage{height:620px;perspective:none;isolation:isolate}
+.stage::before{width:1000px;height:700px}
+.globe{width:450px;height:450px;margin:-225px 0 0 -225px;z-index:500;filter:drop-shadow(0 0 40px rgba(65,105,225,.9))}
+.ring{position:absolute;inset:0;transform-style:flat}
+.c3{position:absolute;left:50%;top:50%;width:220px;height:184px;margin:-92px 0 0 -110px;padding:12px;display:flex;flex-direction:column;
+ transform:none;transition:none;backface-visibility:visible;border-width:3px;
+ box-shadow:inset 3px 3px 0 rgba(120,160,255,.18),inset -3px -3px 0 rgba(0,0,0,.5),4px 4px 0 #000}
+.c3 .row{flex:none;height:24px;margin:0 0 8px;flex-wrap:nowrap;overflow:hidden}
+.c3 h4{flex:none;height:30px;margin:0 0 6px;font-size:.55rem;line-height:1.7;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.c3 p{flex:1;min-height:0;margin:0;font-size:1.1rem;line-height:1.15;-webkit-line-clamp:3}
+.c3 small{flex:none;margin-top:6px;padding-top:4px;border-top:2px dashed rgba(111,147,255,.35);font-size:.95rem}
+.c3:hover,.c3.front{border-color:#8fb0ff}
+.c3-empty{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);z-index:600;font:.6rem var(--px);color:var(--mut)}
+@media(max-width:1000px) and (min-width:769px){.globe{width:300px;height:300px;margin:-150px 0 0 -150px}.stage{height:520px}}
+@media(max-width:768px){
+ .stage{height:auto;isolation:auto}.stage::before{width:100%;height:340px}
+ .globe{position:relative;left:auto;top:auto;width:200px;height:200px;margin:14px auto 22px;z-index:auto}
+ .ring{position:static;display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 4px 18px}
+ .c3{position:static;margin:0;flex:0 0 78%;scroll-snap-align:center}
+ .c3-empty{position:static;transform:none}
+}
+/* full-width stage so the orbit can clear the bigger globe */
+.stage{width:100vw;margin-left:calc(50% - 50vw)}
+@media(max-width:768px){.stage{width:auto;margin-left:0}}

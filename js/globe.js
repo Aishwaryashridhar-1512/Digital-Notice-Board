@@ -14,8 +14,8 @@ function noise(x, y, z) {
 const fbm = (x, y, z) => noise(x, y, z) * .6 + noise(x * 2.1, y * 2.1, z * 2.1) * .3 + noise(x * 4.3, y * 4.3, z * 4.3) * .1;
 const rgb = h => [h >> 16, (h >> 8) & 255, h & 255];
 // [shadow, mid, light]
-const OCEAN = [0x4458c4, 0x5b8def, 0x7cc0ff].map(rgb), LAND = [0x2c8a62, 0x4fae2c, 0x86d62e].map(rgb);
-const CLOUD = [0xaebce8, 0xe6eeff, 0xffffff].map(rgb), ICE = [0x9cc7ee, 0xcfe9ff, 0xf2faff].map(rgb), RIM = rgb(0x141a4a);
+const OCEAN = [0x14238f, 0x2848d6, 0x4f86ff].map(rgb), LAND = [0x2c8a62, 0x4fae2c, 0x86d62e].map(rgb);
+const CLOUD = [0x9aa4e6, 0xdfe6ff, 0xffffff].map(rgb), ICE = [0x9cc7ee, 0xcfe9ff, 0xf2faff].map(rgb), RIM = rgb(0x141a4a);
 
 export function initGlobe(canvas) {
   const N = 50, ctx = canvas.getContext('2d'); canvas.width = canvas.height = N;
